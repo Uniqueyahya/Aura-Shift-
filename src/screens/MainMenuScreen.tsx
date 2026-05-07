@@ -1,9 +1,8 @@
 import React from 'react';
-import { View, Text, StyleSheet, Dimensions } from 'react-native';
+import { View, Text, StyleSheet, useWindowDimensions } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Theme } from '../theme';
 import { NeonButton } from '../components/NeonButton';
-
-const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window');
 
 interface MainMenuScreenProps {
   onPlay: () => void;
@@ -12,24 +11,34 @@ interface MainMenuScreenProps {
 }
 
 export const MainMenuScreen: React.FC<MainMenuScreenProps> = ({ onPlay, onSettings, bestScore }) => {
+  const { width, height } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
+
+  // Scale factors for different screen sizes (reference: 400×800)
+  const fontScale = Math.min(width / 400, 1.2);
+  const titleSize = Math.round(72 * fontScale);
+
   return (
     <View style={styles.container}>
-      {/* Decorative background circles */}
-      <View style={styles.bgCircle1} />
-      <View style={styles.bgCircle2} />
-      <View style={styles.bgCircle3} />
+      {/* Decorative background circles — positioned relative to current screen */}
+      <View style={[styles.bgCircle1, { top: height * 0.15 }]} />
+      <View style={[styles.bgCircle2, { bottom: height * 0.2 }]} />
+      <View style={[styles.bgCircle3, { left: width * 0.3, top: height * 0.35 }]} />
 
-      <View style={styles.content}>
+      <View style={[styles.content, {
+        paddingTop: insets.top + height * 0.08,
+        paddingBottom: insets.bottom + height * 0.05,
+      }]}>
         <View style={styles.header}>
-          <Text style={styles.titlePrefix}>AURA</Text>
-          <Text style={styles.titleSuffix}>SHIFT</Text>
+          <Text style={[styles.titlePrefix, { fontSize: titleSize, lineHeight: titleSize * 1.1 }]}>AURA</Text>
+          <Text style={[styles.titleSuffix, { fontSize: titleSize, lineHeight: titleSize * 1.1 }]}>SHIFT</Text>
           <View style={styles.divider} />
           {bestScore > 0 && (
              <Text style={styles.bestScore}>BEST: {bestScore}</Text>
           )}
         </View>
 
-        <View style={styles.buttonContainer}>
+        <View style={[styles.buttonContainer, { paddingHorizontal: width * 0.15 }]}>
           <NeonButton title="Play" onPress={onPlay} variant="accent" />
           <NeonButton title="Settings" onPress={onSettings} variant="primary" />
         </View>
@@ -48,7 +57,6 @@ const styles = StyleSheet.create({
   bgCircle1: {
     position: 'absolute',
     right: -30,
-    top: SCREEN_HEIGHT * 0.15,
     width: 200,
     height: 200,
     borderRadius: 100,
@@ -58,7 +66,6 @@ const styles = StyleSheet.create({
   bgCircle2: {
     position: 'absolute',
     left: -40,
-    bottom: SCREEN_HEIGHT * 0.2,
     width: 280,
     height: 280,
     borderRadius: 140,
@@ -67,8 +74,6 @@ const styles = StyleSheet.create({
   },
   bgCircle3: {
     position: 'absolute',
-    left: SCREEN_WIDTH * 0.3,
-    top: SCREEN_HEIGHT * 0.35,
     width: 160,
     height: 160,
     borderRadius: 80,
@@ -79,24 +84,19 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'space-between',
     alignItems: 'center',
-    paddingVertical: 100,
   },
   header: {
     alignItems: 'center',
   },
   titlePrefix: {
     color: Theme.colors.text,
-    fontSize: 72,
     fontWeight: '900',
     letterSpacing: 8,
-    lineHeight: 80,
   },
   titleSuffix: {
     color: Theme.colors.accent,
-    fontSize: 72,
     fontWeight: '900',
     letterSpacing: 8,
-    lineHeight: 80,
   },
   divider: {
     width: 60,
@@ -113,7 +113,6 @@ const styles = StyleSheet.create({
   },
   buttonContainer: {
     width: '100%',
-    paddingHorizontal: 60,
   },
   footer: {
     color: Theme.colors.textDim,

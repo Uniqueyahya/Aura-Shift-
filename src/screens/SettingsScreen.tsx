@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { View, StyleSheet, Text, Switch } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Theme } from '../theme';
 import { StorageService } from '../services/StorageService';
 import { HapticService } from '../services/HapticService';
@@ -11,6 +12,7 @@ interface SettingsScreenProps {
 }
 
 export const SettingsScreen: React.FC<SettingsScreenProps> = ({ onBack }) => {
+  const insets = useSafeAreaInsets();
   const [settings, setSettings] = useState({ sound: true, haptic: true });
 
   useEffect(() => {
@@ -38,7 +40,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ onBack }) => {
   };
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, { paddingTop: insets.top, paddingBottom: insets.bottom }]}>
       <View style={styles.card}>
         <Text style={styles.title}>SETTINGS</Text>
         

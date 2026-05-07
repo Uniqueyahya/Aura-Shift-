@@ -1,5 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { View, StyleSheet, StatusBar } from 'react-native';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { MainMenuScreen } from './src/screens/MainMenuScreen';
 import { GameScreen } from './src/screens/GameScreen';
 import { SettingsScreen } from './src/screens/SettingsScreen';
@@ -7,7 +9,6 @@ import { StorageService } from './src/services/StorageService';
 import { HapticService } from './src/services/HapticService';
 import { AudioService } from './src/services/AudioService';
 import { Theme } from './src/theme';
-import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 type Screen = 'menu' | 'game' | 'settings';
 
@@ -43,25 +44,27 @@ export default function App() {
   }, []);
 
   return (
-    <GestureHandlerRootView style={styles.container}>
-      <StatusBar barStyle="light-content" translucent backgroundColor="transparent" />
-      
-      {currentScreen === 'menu' && (
-        <MainMenuScreen 
-          onPlay={handlePlay} 
-          onSettings={handleSettings} 
-          bestScore={bestScore} 
-        />
-      )}
+    <SafeAreaProvider>
+      <GestureHandlerRootView style={styles.container}>
+        <StatusBar barStyle="light-content" translucent backgroundColor="transparent" />
+        
+        {currentScreen === 'menu' && (
+          <MainMenuScreen 
+            onPlay={handlePlay} 
+            onSettings={handleSettings} 
+            bestScore={bestScore} 
+          />
+        )}
 
-      {currentScreen === 'game' && (
-        <GameScreen onMenu={handleMenu} />
-      )}
+        {currentScreen === 'game' && (
+          <GameScreen onMenu={handleMenu} />
+        )}
 
-      {currentScreen === 'settings' && (
-        <SettingsScreen onBack={handleMenu} />
-      )}
-    </GestureHandlerRootView>
+        {currentScreen === 'settings' && (
+          <SettingsScreen onBack={handleMenu} />
+        )}
+      </GestureHandlerRootView>
+    </SafeAreaProvider>
   );
 }
 

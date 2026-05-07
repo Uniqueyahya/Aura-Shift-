@@ -1,6 +1,5 @@
 import React from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, Dimensions } from 'react-native';
-import { BlurView } from 'expo-blur';
+import { Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { Theme } from '../theme';
 
 interface NeonButtonProps {

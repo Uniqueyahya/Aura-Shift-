@@ -33,6 +33,7 @@ export class GameEngine {
   private _focusWarned: boolean = false;
   private _lastComboMilestone: number = 0;
   private _lastScoreMilestone: number = 0;
+  private _comboTimer: number = 0;
 
   // Callbacks
   onGameOver?: () => void;
@@ -77,6 +78,7 @@ export class GameEngine {
     this._focusWarned = false;
     this._lastComboMilestone = 0;
     this._lastScoreMilestone = 0;
+    this._comboTimer = 0;
 
     this.player.x = this.screenWidth / 2;
     this.player.y = this.screenHeight * GameConfig.playerYFraction;
@@ -163,9 +165,17 @@ export class GameEngine {
       if (this.shieldTimer <= 0) this.shielded = false;
     }
 
-    // -- Player movement --
-    this.player.x += (this.player.targetX - this.player.x) * 0.15;
+    // -- Player movement (frame-rate independent lerp) --
+    const lerpFactor = 1 - Math.pow(0.001, dt);
+    this.player.x += (this.player.targetX - this.player.x) * lerpFactor;
     this.player.updateTrail();
+
+    // -- Combo decay: reset after 3 seconds without a near miss --
+    this._comboTimer += dt;
+    if (this._comboTimer > 3.0 && this.combo > 0) {
+      this.combo = 0;
+      this.comboMultiplier = 1.0;
+    }
 
     // -- Spawn/Update obstacles --
     this.spawner.update(dt, this.screenWidth);
@@ -221,12 +231,14 @@ export class GameEngine {
           obs.angle += obs.rotationSpeed * dt;
           break;
         case ObstacleType.homingSpark: {
-          const dx = this.player.x - obs.x;
+          // Only home when spark is above or near the player (stop chasing once past)
           const dy = this.player.y - obs.y;
-          const dist = Math.sqrt(dx * dx + dy * dy);
-          if (dist > 1) {
-            obs.x += (dx / dist) * obs.homingSpeed * dt;
-            obs.y += (dy / dist) * obs.homingSpeed * dt;
+          if (dy > -50) {
+            const dx = this.player.x - obs.x;
+            const dist = Math.sqrt(dx * dx + dy * dy);
+            if (dist > 1) {
+              obs.x += (dx / dist) * obs.homingSpeed * dt;
+            }
           }
           break;
         }
@@ -300,7 +312,10 @@ export class GameEngine {
         return;
       }
 
-      if (nearDist > 0 && nearDist < GameConfig.nearMissThreshold) {
+      // Guard: each obstacle can only trigger near-miss once
+      if (nearDist > 0 && nearDist < GameConfig.nearMissThreshold && !obs.nearMissTriggered) {
+        obs.nearMissTriggered = true;
+        this._comboTimer = 0; // Reset combo decay timer
         this.combo++;
         this.comboMultiplier = Math.min(GameConfig.maxComboMultiplier, 1.0 + this.combo * GameConfig.comboMultiplierIncrement);
         const points = Math.floor(GameConfig.nearMissBonus * this.comboMultiplier);

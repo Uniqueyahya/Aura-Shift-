@@ -21,12 +21,12 @@ export const AudioService = {
   async init() {
     const settings = await StorageService.getSettings();
     this.sfxEnabled = settings.sound;
-    // For now, we'll just handle SFX enabled state
   },
 
-  async playSfx(type: SfxType) {
+  async playSfx(_type: SfxType) {
     if (!this.sfxEnabled) return;
-    // TODO: Implement playback when assets are added
-    console.log(`Playing SFX: ${SfxType[type]}`);
+    // TODO: Implement actual playback when sound assets are added.
+    // Audio files should be loaded once via Audio.Sound.createAsync()
+    // and cached, then replayed via sound.replayAsync().
   },
 };

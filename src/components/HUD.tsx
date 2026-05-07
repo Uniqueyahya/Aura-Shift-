@@ -1,5 +1,6 @@
 import React from 'react';
-import { View, Text, StyleSheet, Dimensions } from 'react-native';
+import { View, Text, StyleSheet, useWindowDimensions } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Theme } from '../theme';
 import { GameEngineState } from '../types';
 import { GameConfig } from '../constants';
@@ -8,18 +9,18 @@ interface HUDProps {
   gameState: GameEngineState;
 }
 
-const { width: SCREEN_WIDTH } = Dimensions.get('window');
-const METER_WIDTH = SCREEN_WIDTH - 80;
-
 export const HUD: React.FC<HUDProps> = ({ gameState }) => {
+  const { width } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
+  const meterWidth = width - 80;
   const focusPercent = gameState.focusMeter / GameConfig.focusMax;
-  const fillWidth = focusPercent * METER_WIDTH;
+  const fillWidth = focusPercent * meterWidth;
   const fillColor = gameState.forcedFlow ? Theme.colors.danger : Theme.colors.aura;
 
   return (
     <View style={styles.container} pointerEvents="none">
-      {/* Top HUD: Score */}
-      <View style={styles.topRow}>
+      {/* Top HUD: Score — respects notch/status bar */}
+      <View style={[styles.topRow, { marginTop: insets.top + 8 }]}>
         <View style={styles.scoreContainer}>
           <Text style={styles.scoreLabel}>SCORE</Text>
           <Text style={styles.scoreValue}>{gameState.displayScore}</Text>
@@ -33,10 +34,10 @@ export const HUD: React.FC<HUDProps> = ({ gameState }) => {
         )}
       </View>
 
-      {/* Bottom HUD: Focus Meter */}
-      <View style={styles.bottomRow}>
+      {/* Bottom HUD: Focus Meter — respects navigation bar */}
+      <View style={[styles.bottomRow, { marginBottom: insets.bottom + 16 }]}>
         <View style={styles.focusMeterContainer}>
-          <View style={styles.focusMeterBackground}>
+          <View style={[styles.focusMeterBackground, { width: meterWidth }]}>
             <View style={[styles.focusMeterFill, { width: fillWidth, backgroundColor: fillColor }]} />
           </View>
           <Text style={styles.focusLabel}>{gameState.forcedFlow ? 'FORCED FLOW' : 'FOCUS'}</Text>
@@ -55,7 +56,6 @@ const styles = StyleSheet.create({
   topRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    marginTop: 40,
   },
   scoreContainer: {
     alignItems: 'flex-start',
@@ -86,14 +86,11 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     letterSpacing: 1,
   },
-  bottomRow: {
-    marginBottom: 40,
-  },
+  bottomRow: {},
   focusMeterContainer: {
     alignItems: 'center',
   },
   focusMeterBackground: {
-    width: METER_WIDTH,
     height: 8,
     backgroundColor: 'rgba(255, 255, 255, 0.1)',
     borderRadius: 4,

@@ -8,6 +8,9 @@ export class Obstacle {
   active: boolean = false;
   id: string;
 
+  /** Prevents the same obstacle from awarding near-miss points more than once */
+  nearMissTriggered: boolean = false;
+
   // -- Laser Gate fields --
   gapX: number = 0;
   gapSize: number = 90;
@@ -44,6 +47,7 @@ export class Obstacle {
     this.toggleTimer = 0;
     this.toggled = false;
     this.angle = 0;
+    this.nearMissTriggered = false;
   }
 
   setupLaser(screenWidth: number, gapSize: number, toggle: boolean = false) {
